@@ -209,7 +209,7 @@ namespace WiFiSwapper
         /// <param name="profile"></param>
         private void AddActiveProfile(WLANProfile profile)
         {
-            string fileName = $"{Environment.CurrentDirectory}\\Wi-Fi-{profile.Name}.xml";
+            string fileName = $"{Environment.CurrentDirectory}\\Wi-Fi-{profile.Hash}.xml";
 
             XmlSerializer serializer = new XmlSerializer(typeof(WLANProfile));
             XmlWriterSettings settings = new XmlWriterSettings
@@ -234,7 +234,7 @@ namespace WiFiSwapper
         /// <param name="profile"></param>
         private void AddInactiveProfile(WLANProfile profile)
         {
-            string fileName = $"{Environment.CurrentDirectory}\\Wi-Fi-{profile.Name}.xml";
+            string fileName = $"{Environment.CurrentDirectory}\\Wi-Fi-{profile.Hash}.xml";
 
             try
             {
@@ -254,7 +254,7 @@ namespace WiFiSwapper
                 string profileContent = File.ReadAllText(fileName);
                 File.Delete(fileName);
 
-                RegistryWriteProfile(profile.Name, profileContent.Base64());
+                RegistryWriteProfile(profile.Hash, profileContent.Base64());
             }
             catch (Exception ex)
             {

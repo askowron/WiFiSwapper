@@ -1,6 +1,7 @@
 ﻿using WiFiSwapper.Code.Extensions;
 using System;
 using System.Xml.Serialization;
+using System.Security.Cryptography;
 
 namespace WiFiSwapper.Models
 {
@@ -24,6 +25,14 @@ namespace WiFiSwapper.Models
 
         [XmlElement("MacRandomization", Namespace = "http://www.microsoft.com/networking/WLAN/profile/v3")]
         public MacRandomization MacRandomization { get; set; }
+
+        public string Hash {
+            get 
+            {
+                return MD5.Create().ComputeHash(System.Text.Encoding.UTF8.GetBytes(Name)).ToString();
+            }
+        }
+        public bool ShouldSerializeHash => false;
 
         public WLANProfile() { }
 
