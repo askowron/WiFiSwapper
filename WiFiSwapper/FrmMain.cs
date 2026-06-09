@@ -254,7 +254,7 @@ namespace WiFiSwapper
                 string profileContent = File.ReadAllText(fileName);
                 File.Delete(fileName);
 
-                RegistryWriteProfile(profile.Hash, profileContent.Base64());
+                RegistryWriteProfile(profile.Name, profileContent.Base64());
             }
             catch (Exception ex)
             {
