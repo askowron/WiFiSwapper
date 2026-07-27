@@ -7,7 +7,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using System.Xml;
 using System.Xml.Serialization;
@@ -62,15 +61,19 @@ namespace WiFiSwapper
                 string line;
                 while ((line = await process?.StandardOutput.ReadLineAsync()) != null)
                 {
-                    if (!string.IsNullOrEmpty(line))
-                    {
-                        if (Regex.Match(line, "^.*All User Profile.*$").Success)
-                        {
-                            string[] parts = line.Split(new char[] { ':' }, StringSplitOptions.RemoveEmptyEntries);
-                            if (parts.Length == 2)
-                                lvActive.Items.Add(new ListViewItem { Text = parts[1].Trim() });
-                        }
-                    }
+                    string trimmedLine = line.TrimEnd();
+                    if (string.IsNullOrEmpty(trimmedLine)) continue;
+
+                    // Profile entries look like "    <localized label>     : <name>".
+                    // Section headers (e.g. "Profiles on interface Wi-Fi:") also contain
+                    // a colon but nothing follows it, so we can tell them apart without
+                    // relying on the (locale-dependent) label text itself.
+                    int colonIndex = trimmedLine.IndexOf(':');
+                    if (colonIndex <= 0 || colonIndex == trimmedLine.Length - 1) continue;
+
+                    string profileName = trimmedLine.Substring(colonIndex + 1).Trim();
+                    if (!string.IsNullOrEmpty(profileName))
+                        lvActive.Items.Add(new ListViewItem { Text = profileName });
                 }
             }
             catch (Exception exc)
