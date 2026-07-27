@@ -273,7 +273,7 @@ namespace WiFiSwapper
             {
                 CreateNoWindow = true,
                 FileName = "netsh.exe",
-                Arguments = $"wlan export profile name={profileName} folder={path}",
+                Arguments = $"wlan export profile name=\"{profileName}\" folder=\"{path}\"",
                 UseShellExecute = false
             };
 
@@ -292,7 +292,7 @@ namespace WiFiSwapper
             {
                 CreateNoWindow = true,
                 FileName = "netsh.exe",
-                Arguments = $"wlan add profile filename={fileName}",
+                Arguments = $"wlan add profile filename=\"{fileName}\"",
                 UseShellExecute = false
             };
 
@@ -311,7 +311,7 @@ namespace WiFiSwapper
             {
                 CreateNoWindow = true,
                 FileName = "netsh.exe",
-                Arguments = $"wlan delete profile name={profileName} i=*",
+                Arguments = $"wlan delete profile name=\"{profileName}\" i=*",
                 UseShellExecute = false,
                 RedirectStandardOutput = true
             };
