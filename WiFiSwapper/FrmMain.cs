@@ -215,21 +215,28 @@ namespace WiFiSwapper
         {
             string fileName = $"{Environment.CurrentDirectory}\\Wi-Fi-{profile.Hash}.xml";
 
-            XmlSerializer serializer = new XmlSerializer(typeof(WLANProfile));
-            XmlWriterSettings settings = new XmlWriterSettings
+            try
             {
-                Indent = true,
-                IndentChars = "\t"
-            };
+                XmlSerializer serializer = new XmlSerializer(typeof(WLANProfile));
+                XmlWriterSettings settings = new XmlWriterSettings
+                {
+                    Indent = true,
+                    IndentChars = "\t"
+                };
 
-            using (XmlWriter writer = XmlWriter.Create(fileName, settings))
-            {
-                serializer.Serialize(writer, profile);
-                writer.Close();
+                using (XmlWriter writer = XmlWriter.Create(fileName, settings))
+                {
+                    serializer.Serialize(writer, profile);
+                    writer.Close();
+                }
+
+                ImportActiveProfile(fileName);
+                File.Delete(fileName);
             }
-
-            ImportActiveProfile(fileName);
-            File.Delete(fileName);
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         /// <summary>
