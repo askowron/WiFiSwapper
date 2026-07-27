@@ -148,7 +148,12 @@ namespace WiFiSwapper.Models
 
         public MacRandomization()
         {
-            RandomizationSeed = new Random(137137137).Next(99999999);
+            byte[] randomBytes = new byte[4];
+            using (RandomNumberGenerator rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(randomBytes);
+            }
+            RandomizationSeed = BitConverter.ToUInt32(randomBytes, 0) % 99999999;
         }
     }
 }
