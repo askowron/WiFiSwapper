@@ -329,10 +329,9 @@ namespace WiFiSwapper
         /// <param name="profileName"></param>
         private void DeleteInactiveProfile(string profileName)
         {
-            RegistryKey key = Registry.CurrentUser.OpenSubKey(Constants.REGISTRY_PATH_PROFILES, true);
-            if (key != null)
+            using (RegistryKey key = Registry.CurrentUser.OpenSubKey(Constants.REGISTRY_PATH_PROFILES, true))
             {
-                key.DeleteValue(profileName);
+                key?.DeleteValue(profileName);
             }
         }
 
@@ -418,7 +417,10 @@ namespace WiFiSwapper
                 if (key == null)
                     throw new Exception("Couldn't create Registry Key!");
 
-                key.SetValue(profileName, data, RegistryValueKind.Binary);
+                using (key)
+                {
+                    key.SetValue(profileName, data, RegistryValueKind.Binary);
+                }
             }
             catch (Exception)
             {
@@ -433,12 +435,14 @@ namespace WiFiSwapper
         /// <returns></returns>
         private byte[] RegistryReadProfile(string profileName)
         {
-            RegistryKey key = Registry.CurrentUser.OpenSubKey(Constants.REGISTRY_PATH_PROFILES, true);
-            if (key != null)
+            using (RegistryKey key = Registry.CurrentUser.OpenSubKey(Constants.REGISTRY_PATH_PROFILES, true))
             {
-                object data = key.GetValue(profileName);
-                if (data != null)
-                    return (byte[])data;
+                if (key != null)
+                {
+                    object data = key.GetValue(profileName);
+                    if (data != null)
+                        return (byte[])data;
+                }
             }
 
             return new byte[0];
