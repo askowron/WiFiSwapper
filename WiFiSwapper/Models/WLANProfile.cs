@@ -27,9 +27,13 @@ namespace WiFiSwapper.Models
         public MacRandomization MacRandomization { get; set; }
 
         public string Hash {
-            get 
+            get
             {
-                return MD5.Create().ComputeHash(System.Text.Encoding.UTF8.GetBytes(Name)).ToString();
+                using (MD5 md5 = MD5.Create())
+                {
+                    byte[] hashBytes = md5.ComputeHash(System.Text.Encoding.UTF8.GetBytes(Name));
+                    return BitConverter.ToString(hashBytes).Replace("-", "");
+                }
             }
         }
         public bool ShouldSerializeHash => false;
