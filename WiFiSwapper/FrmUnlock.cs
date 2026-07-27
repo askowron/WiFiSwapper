@@ -69,7 +69,7 @@ namespace WiFiSwapper
 
             // Get seed from registry
             var seedBytes = WinReg.ReadByteArray(Constants.REGISTRY_PATH_LOCK, "Encryption");
-            if (seedBytes == null && seedBytes.Length == 0)
+            if (seedBytes == null || seedBytes.Length == 0)
                 return false;
 
             // Decode current password
