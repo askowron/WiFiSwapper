@@ -57,6 +57,9 @@ namespace WiFiSwapper.Core
             try
             {
                 RegistryKey key = Registry.CurrentUser.OpenSubKey(path, true);
+                if (key == null)
+                    return;
+
                 key.DeleteSubKeyTree(Constants.LOCK);
                 key.Close();
             }
