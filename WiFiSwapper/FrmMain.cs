@@ -420,9 +420,9 @@ namespace WiFiSwapper
 
                 key.SetValue(profileName, data, RegistryValueKind.Binary);
             }
-            catch (Exception exc)
+            catch (Exception)
             {
-                throw exc;
+                throw;
             }
         }
 

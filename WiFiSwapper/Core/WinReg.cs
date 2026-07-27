@@ -46,9 +46,9 @@ namespace WiFiSwapper.Core
                 key.SetValue(keyName, data, RegistryValueKind.Binary);
                 key.Close();
             }
-            catch (Exception exc)
+            catch (Exception)
             {
-                throw exc;
+                throw;
             }
         }
 
@@ -60,9 +60,9 @@ namespace WiFiSwapper.Core
                 key.DeleteSubKeyTree(Constants.LOCK);
                 key.Close();
             }
-            catch (Exception exc) 
+            catch (Exception)
             {
-                throw exc;
+                throw;
             }
         }
 
