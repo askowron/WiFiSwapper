@@ -56,7 +56,6 @@ namespace WiFiSwapper
             try
             {
                 Process process = Process.Start(psInfo);
-                process?.WaitForExit();
 
                 string line;
                 while ((line = await process?.StandardOutput.ReadLineAsync()) != null)
@@ -75,6 +74,8 @@ namespace WiFiSwapper
                     if (!string.IsNullOrEmpty(profileName))
                         lvActive.Items.Add(new ListViewItem { Text = profileName });
                 }
+
+                process?.WaitForExit();
             }
             catch (Exception exc)
             {
