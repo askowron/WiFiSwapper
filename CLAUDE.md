@@ -33,6 +33,17 @@ $vstest = "C:\Program Files\Microsoft Visual Studio\18\Insiders\Common7\IDE\Exte
 - Publishing uses ClickOnce (`PublishUrl` is `C:\Temp\Publish\WiFiSwapper\`). The version comes from `Properties/AssemblyInfo.cs` and `ApplicationRevision` in the csproj.
 - `packages/MaterialSkin.*` exists on disk but the project does not reference it.
 
+### Release (MSI / winget)
+
+The app is published to winget as `APPIT.WiFiSwapper` using the MSI built by `Installer/` (WiX 5 SDK project, kept out of the solution). The exe needs administrator rights, and that is embedded through `WiFiSwapper/app.manifest` only when `GenerateManifests=false`. ClickOnce fails with MSB3190 when given `requireAdministrator`. For the same reason `app.manifest` must not be added as a `None` item, because ClickOnce picks that item up as its base manifest.
+
+1. Bump `AssemblyVersion` in `Properties/AssemblyInfo.cs` and `ProductVersion` in `Installer/WiFiSwapper.Installer.wixproj` to the same value. MSI only compares the first three fields, and `AllowSameVersionUpgrades` covers revision-only bumps.
+2. `MSBuild WiFiSwapper\WiFiSwapper.csproj -p:Configuration=Release -p:GenerateManifests=false`
+3. `dotnet build Installer -c Release`, which writes `Installer\bin\x64\Release\WiFiSwapper-<version>-Setup.msi`.
+4. `gh release create <version>` (tags have no `v` prefix) with that MSI. Publishing the release triggers `.github/workflows/winget-release.yml`, which opens the winget-pkgs update PR. This needs the `WINGET_TOKEN` secret.
+
+Each MSI build gets a new ProductCode, so the MSI attached to the release must be the exact file whose hash goes into the manifest.
+
 ## Architecture
 
 Almost all logic lives in `FrmMain.cs`. There is no service layer.
