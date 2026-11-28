@@ -8,10 +8,23 @@ WiFiSwapper is a Windows Forms desktop app (C#, .NET Framework 4.8, classic non-
 
 ## Build
 
-There are no tests and no lint configuration. Build with MSBuild from Visual Studio (`dotnet build` does not handle this legacy project format):
+There is no lint configuration. Build with MSBuild from Visual Studio (`dotnet build` does not handle this legacy project format):
 
 ```powershell
-& "C:\Program Files\Microsoft Visual Studio\18\Insiders\MSBuild\Current\Bin\MSBuild.exe" WiFiSwapper.sln /p:Configuration=Debug
+& "C:\Program Files\Microsoft Visual Studio\18\Insiders\MSBuild\Current\Bin\MSBuild.exe" WiFiSwapper.sln -restore -p:Configuration=Debug
+```
+
+If the build fails with MSB3231 because it cannot delete `bin\Debug\app.publish\`, the folder is usually locked by OneDrive or another process. Adding `-p:GenerateManifests=false` skips the ClickOnce step and works around it.
+
+### Tests
+
+`WiFiSwapper.Tests` is an SDK-style MSTest project (net48) that references the app project. It covers `Core/Password`, the `Core/Extensions` methods and `Models/WLANProfile` XML serialization. Code in `FrmMain` calls `netsh` and the registry directly, so it has no tests. Build the solution first, then run the tests:
+
+```powershell
+$vstest = "C:\Program Files\Microsoft Visual Studio\18\Insiders\Common7\IDE\Extensions\TestPlatform\vstest.console.exe"
+& $vstest WiFiSwapper.Tests\bin\Debug\net48\WiFiSwapper.Tests.dll
+# single test:
+& $vstest WiFiSwapper.Tests\bin\Debug\net48\WiFiSwapper.Tests.dll /Tests:Deserialize_ReadsNetshExport
 ```
 
 - The output is `WiFiSwapper\bin\<Config>\WiFi Swapper.exe`. The assembly name contains a space.
