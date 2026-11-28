@@ -1,0 +1,72 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <Package Name="WiFi Swapper"
+           Manufacturer="APPIT"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="7CB5AD56-34E2-4378-B16D-FFFE8FA872BB"
+           Scope="perMachine"
+           Codepage="1250">
+
+    <SummaryInformation Description="WiFi Swapper Setup" Manufacturer="APPIT" />
+
+    <!-- MSI ignores the 4th version field, so two builds that differ only in revision count as the
+         same version. AllowSameVersionUpgrades lets the newer one replace the older one. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- The app is built for .NET Framework 4.8 (release key 528040). -->
+    <Property Id="NETFRAMEWORK48">
+      <RegistrySearch Id="NetFramework48Release" Root="HKLM"
+                      Key="SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full"
+                      Name="Release" Type="raw" />
+    </Property>
+    <Launch Condition="Installed OR (NETFRAMEWORK48 &gt;= &quot;#528040&quot;)"
+            Message="WiFi Swapper requires .NET Framework 4.8. Install it and run this setup again." />
+
+    <Icon Id="WiFiSwapper.ico" SourceFile="..\WiFiSwapper\favicon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="WiFiSwapper.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/askowron/WiFiSwapper" />
+    <Property Id="ARPCONTACT" Value="Adam Skowroński" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="ManufacturerFolder" Name="APPIT">
+        <Directory Id="INSTALLFOLDER" Name="WiFiSwapper" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="ApplicationShortcut" Guid="94838526-3330-4AC7-9DC2-663844FA7CA3">
+        <Shortcut Id="ApplicationStartMenuShortcut"
+                  Name="WiFi Swapper"
+                  Description="Swap active and inactive Wi-Fi profiles"
+                  Target="[INSTALLFOLDER]WiFi Swapper.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="WiFiSwapper.ico" />
+        <RegistryValue Root="HKCU" Key="Software\APPIT\WiFiSwapper\Installer" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="WiFi Swapper" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="ApplicationShortcut" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Component>
+        <File Source="$(var.AppBinDir)WiFi Swapper.exe" KeyPath="yes" />
+      </Component>
+      <Component>
+        <File Source="$(var.AppBinDir)WiFi Swapper.exe.config" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+
+</Wix>

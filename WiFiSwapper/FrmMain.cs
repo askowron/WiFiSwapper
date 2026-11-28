@@ -213,7 +213,7 @@ namespace WiFiSwapper
         /// <param name="profile"></param>
         private void AddActiveProfile(WLANProfile profile)
         {
-            string fileName = $"{Environment.CurrentDirectory}\\Wi-Fi-{profile.Hash}.xml";
+            string fileName = Path.Combine(Path.GetTempPath(), $"Wi-Fi-{profile.Hash}.xml");
 
             try
             {
@@ -245,7 +245,7 @@ namespace WiFiSwapper
         /// <param name="profile"></param>
         private void AddInactiveProfile(WLANProfile profile)
         {
-            string fileName = $"{Environment.CurrentDirectory}\\Wi-Fi-{profile.Hash}.xml";
+            string fileName = Path.Combine(Path.GetTempPath(), $"Wi-Fi-{profile.Hash}.xml");
 
             try
             {

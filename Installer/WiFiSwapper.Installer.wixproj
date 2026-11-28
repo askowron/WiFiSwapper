@@ -1,0 +1,22 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+
+  <PropertyGroup>
+    <OutputType>Package</OutputType>
+    <!-- Without an explicit platform, "dotnet build" produces an x86 MSI that installs to
+         "Program Files (x86)" and does not match the winget manifest's Architecture: x64. -->
+    <Platform>x64</Platform>
+    <!-- Keep in sync with AssemblyVersion in WiFiSwapper\Properties\AssemblyInfo.cs and the
+         PackageVersion in the winget manifests. -->
+    <ProductVersion>26.7.27.68</ProductVersion>
+    <OutputName>WiFiSwapper-$(ProductVersion)-Setup</OutputName>
+    <!-- Release output of WiFiSwapper.csproj. This project only packages it; build the app first with
+         MSBuild -p:Configuration=Release -p:GenerateManifests=false so the elevation manifest is embedded. -->
+    <AppBinDir>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\..\WiFiSwapper\bin\Release\'))</AppBinDir>
+    <DefineConstants>ProductVersion=$(ProductVersion);AppBinDir=$(AppBinDir)</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+  </ItemGroup>
+
+</Project>
